@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Screener — Match candidates to jobs</title>
+    <meta name="description" content="Screen and rank resumes against job descriptions using NLP text matching.">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- Topbar -->
+    <nav class="topbar">
+        <div class="topbar-left">
+            <span class="app-name">📄 Resume Screener</span>
+        </div>
+        <div class="topbar-right">
+            <span class="version-tag">v1.0</span>
+        </div>
+    </nav>
+
+    <div class="workspace">
+
+        <!-- Input Area -->
+        <div class="input-section">
+            <div class="col col-jd">
+                <div class="col-label">
+                    <span class="label-dot jd-dot"></span>
+                    Job Description
+                    <button class="link-btn" id="btnAnalyzeJD" onclick="analyzeJD()">Extract Skills ↗</button>
+                </div>
+                <textarea
+                    id="jobDescription"
+                    class="big-input"
+                    placeholder="Paste the job description here — the more detailed, the better the matching..."
+                    spellcheck="false"
+                ></textarea>
+                <div id="jdSkillsPreview" class="skills-tray hidden"></div>
+            </div>
+
+            <div class="col col-resumes">
+                <div class="col-label">
+                    <span class="label-dot resume-dot"></span>
+                    Resumes
+                    <div class="mode-toggle">
+                        <button class="mode-btn active" data-tab="upload" onclick="switchTab('upload')">Upload</button>
+                        <button class="mode-btn" data-tab="paste" onclick="switchTab('paste')">Paste</button>
+                    </div>
+                </div>
+
+                <!-- Upload mode -->
+                <div id="tab-upload" class="tab-panel active">
+                    <label class="drop-area" id="uploadZone" for="fileInput">
+                        <div class="drop-content">
+                            <span class="drop-icon">+</span>
+                            <span class="drop-label">Drop files here <em>or click to browse</em></span>
+                            <span class="drop-hint">PDF, DOCX, TXT — up to 16 MB each</span>
+                        </div>
+                        <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.doc" onchange="handleFiles(this.files)">
+                    </label>
+                    <div id="fileList" class="file-list"></div>
+                </div>
+
+                <!-- Paste mode -->
+                <div id="tab-paste" class="tab-panel">
+                    <div id="pastedResumes">
+                        <div class="paste-block" data-index="0">
+                            <input type="text" class="name-input" placeholder="Name (optional)" data-field="name">
+                            <textarea class="paste-input" placeholder="Paste resume content..." rows="5" data-field="text"></textarea>
+                        </div>
+                    </div>
+                    <button class="add-btn" onclick="addPasteEntry()">+ Add Another</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Go button -->
+        <div class="go-bar">
+            <button class="go-btn" id="btnScreen" onclick="screenResumes()">
+                <span class="go-label">Screen Resumes</span>
+                <span class="go-loader hidden">
+                    <span class="dot-loader"><span></span><span></span><span></span></span>
+                    Working...
+                </span>
+            </button>
+            <span class="go-hint">Compares each resume against the job description using TF-IDF similarity + skill matching</span>
+        </div>
+
+        <!-- Results -->
+        <section id="resultsSection" class="results hidden">
+
+            <div class="results-topbar">
+                <h2 class="results-heading">Results</h2>
+                <div class="results-meta">
+                    <span id="resultsMeta"></span>
+                    <button class="text-btn" onclick="exportResults()">↓ Export CSV</button>
+                </div>
+            </div>
+
+            <!-- Quick numbers -->
+            <div class="quick-stats" id="summaryCards"></div>
+
+            <!-- Candidate cards -->
+            <div id="resultsContainer"></div>
+        </section>
+    </div>
+
+    <footer class="foot">
+        <span>Built with Flask, Scikit-learn, NLTK, Pandas</span>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
